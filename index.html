@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drone Editing Bay — Phased Build Proposal</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-faint: #888;
+    --paper: #ffffff;
+    --paper-tint: #f7f7f4;
+    --rule: #e3e3dc;
+    --accent: #1f4d6b;
+    --accent-soft: #eaf1f5;
+    --green: #2d6a3e;
+    --red: #8a2a2a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper-tint);
+    margin: 0;
+    line-height: 1.55;
+    font-size: 15px;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 56px 64px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  /* Header */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+  }
+  header .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header .sub {
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  header .meta {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  h2 {
+    font-size: 22px;
+    margin: 44px 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 16px;
+    margin: 22px 0 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  p { margin: 0 0 12px; }
+
+  /* Exec summary callout */
+  .summary {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 20px 24px;
+    margin: 0 0 32px;
+    border-radius: 0 4px 4px 0;
+  }
+  .summary p:last-child { margin-bottom: 0; }
+  .summary strong { color: var(--accent); }
+
+  /* Headline numbers */
+  .headline-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 24px 0 32px;
+  }
+  .stat {
+    background: var(--paper-tint);
+    border: 1px solid var(--rule);
+    padding: 16px 18px;
+    border-radius: 4px;
+  }
+  .stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .stat .value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .stat .note {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* Phase cards */
+  .phase {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin: 20px 0;
+    background: var(--paper);
+    page-break-inside: avoid;
+  }
+  .phase-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .phase-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+  }
+  .phase-title .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .phase-cost {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .phase-tagline {
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    font-size: 14px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th {
+    background: var(--paper-tint);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+  }
+  td.price {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  tr.total td {
+    border-top: 2px solid var(--ink);
+    border-bottom: none;
+    font-weight: 700;
+    padding-top: 10px;
+  }
+  tr.total td.price { color: var(--accent); }
+
+  /* What you can do */
+  .can-do {
+    background: #f0f6ef;
+    border-left: 3px solid var(--green);
+    padding: 10px 14px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    border-radius: 0 4px 4px 0;
+  }
+  .can-do strong { color: var(--green); }
+
+  /* Cumulative table */
+  .cumulative {
+    margin: 16px 0 32px;
+  }
+  .cumulative th, .cumulative td { padding: 10px 12px; }
+  .cumulative tr td:first-child { font-weight: 600; }
+  .cumulative tr td:nth-child(2) { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+
+  /* Don't-buy list */
+  .dont-buy {
+    background: #fdf4f4;
+    border: 1px solid #e6c5c5;
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .dont-buy h3 {
+    color: var(--red);
+    margin-top: 0;
+  }
+  .dont-buy ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .dont-buy li {
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .dont-buy li strong { color: var(--red); }
+
+  /* Optional ceilings */
+  .ceilings ul {
+    padding-left: 20px;
+    margin: 8px 0;
+  }
+  .ceilings li {
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .ceilings li strong { color: var(--ink); }
+
+  /* Footer */
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    color: var(--ink-faint);
+    line-height: 1.6;
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .page { box-shadow: none; padding: 0.5in; max-width: none; }
+    .phase, .summary, .dont-buy, .stat { page-break-inside: avoid; }
+    h2 { page-break-after: avoid; }
+    header { page-break-after: avoid; }
+  }
+
+  /* Mobile */
+  @media (max-width: 680px) {
+    .page { padding: 28px 20px; }
+    .headline-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 24px; }
+    table { font-size: 13px; }
+    th, td { padding: 6px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="eyebrow">Capital Proposal &middot; Internal</div>
+    <h1>In-House Drone Editing Bay</h1>
+    <p class="sub">A phased custom-PC build for professional aerial post-production. Start lean. Add as we book work.</p>
+    <div class="meta">Prepared May 2026 &middot; Pricing in USD &middot; Verify at purchase</div>
+  </header>
+
+  <section class="summary">
+    <p><strong>The proposal in one paragraph.</strong> Stand up a professional drone-footage editing bay for <strong>~$2,500</strong> to start, scaling to a full color-grade-capable shop at <strong>~$6,800</strong> over four phases. Each phase is a working setup &mdash; not a half-built waystation &mdash; so we can pause at any tier without orphaned hardware. Every part purchased in Phase 0 is still used in Phase 4.</p>
+    <p>This is a <strong>custom Windows PC build</strong> (AMD CPU + NVIDIA GPU), not Mac. The same capability in Mac Studio form costs ~$1,400 more, locks us out of GPU upgrades, and offers no advantage for our workflow (DaVinci Resolve + DJI H.265 footage).</p>
+  </section>
+
+  <div class="headline-grid">
+    <div class="stat">
+      <div class="label">Phase 0 entry cost</div>
+      <div class="value">$2,500</div>
+      <div class="note">Edit and deliver paid work</div>
+    </div>
+    <div class="stat">
+      <div class="label">Full build (Phase 4)</div>
+      <div class="value">$6,800</div>
+      <div class="note">Color-grading bay w/ NAS</div>
+    </div>
+    <div class="stat">
+      <div class="label">vs. Mac equivalent</div>
+      <div class="value">&minus;$1,400</div>
+      <div class="note">Same capability, more upgrade headroom</div>
+    </div>
+  </div>
+
+  <h2>Why this approach</h2>
+  <p><strong>Phased, not phased-out.</strong> Buying everything on day one assumes we know exactly what we&rsquo;ll need. We don&rsquo;t yet. Phase 0 covers the actual bottleneck (a workstation that can play 5.1K H.265 from a Mavic 3 Pro and color-grade it). Every subsequent phase is paid for by gigs already booked &mdash; not speculative capex.</p>
+  <p><strong>AMD + NVIDIA, not Intel + AMD or Mac.</strong> Tom&rsquo;s Hardware&rsquo;s 2026 testing favors Ryzen 9 over Intel Core Ultra for content creation by a clear margin. NVIDIA is required (not preferred) for the AI tools we&rsquo;ll use &mdash; Resolve Magic Mask, Topaz Video AI, Runway &mdash; all of which lean on CUDA.</p>
+  <p><strong>DaVinci Resolve Studio as the primary NLE.</strong> $295 one-time, no subscription, best-in-class color grading. Standard Premiere Pro shop spend is ~$720/yr. Resolve pays for itself in five months and never asks again.</p>
+
+  <h2>Phase 0 &mdash; Foundation</h2>
+  <div class="phase">
+    <div class="phase-head">
+      <h3 class="phase-title"><span class="num">Phase 0.</span> The &ldquo;Get Paid This Week&rdquo; Bay</h3>
+      <span class="phase-cost">~$2,500</span>
+    </div>
+    <p class="phase-tagline">Minimum viable professional setup. No corners that cost us a client.</p>
+
+    <h3>Custom PC Tower</h3>
+    <table>
+      <thead><tr><th>Part</th><th>Pick</th><th class="price">Price</th></tr></thead>
+      <tbody>
+        <tr><td>CPU</td><td>AMD Ryzen 7 9700X (8C/16T, Zen 5)</td><td class="price">$330</td></tr>
+        <tr><td>Motherboard</td><td>MSI B650 Tomahawk WiFi (AM5)</td><td class="price">$180</td></tr>
+        <tr><td>RAM</td><td>32GB G.Skill Flare X5 DDR5-6000 CL30 (2&times;16GB)</td><td class="price">$90</td></tr>
+        <tr><td>Boot SSD</td><td>WD SN770 1TB NVMe</td><td class="price">$70</td></tr>
+        <tr><td>Scratch SSD</td><td>WD SN850X 2TB NVMe PCIe 4.0</td><td class="price">$130</td></tr>
+        <tr><td>GPU</td><td>NVIDIA RTX 5070 12GB (NVENC/NVDEC for H.265)</td><td class="price">$549</td></tr>
+        <tr><td>PSU</td><td>Corsair RM850e 850W 80+ Gold (headroom for GPU upgrade)</td><td class="price">$110</td></tr>
+        <tr><td>Cooler</td><td>Thermalright Peerless Assassin 120 SE</td><td class="price">$40</td></tr>
+        <tr><td>Case</td><td>Fractal Pop Air or NZXT H5 Flow</td><td class="price">$90</td></tr>
+        <tr><td>OS</td><td>Windows 11 Pro</td><td class="price">$0&ndash;200</td></tr>
+        <tr class="total"><td colspan="2">PC subtotal</td><td class="price">~$1,600</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Peripherals + Software</h3>
+    <table>
+      <thead><tr><th colspan="2">Item</th><th class="price">Price</th></tr></thead>
+      <tbody>
+        <tr><td colspan="2">Monitor &mdash; ASUS ProArt PA279CRV 27&Prime; 4K (99% Adobe RGB / DCI-P3)</td><td class="price">$450</td></tr>
+        <tr><td colspan="2">Keyboard + mouse &mdash; Logitech MX Keys S + MX Master 3S</td><td class="price">$180</td></tr>
+        <tr><td colspan="2">Card reader &mdash; ProGrade dual-slot CFexpress/SD</td><td class="price">$80</td></tr>
+        <tr><td colspan="2">Calibrator &mdash; Calibrite Display Plus</td><td class="price">$170</td></tr>
+        <tr><td colspan="2">Headphones &mdash; Sony MDR-7506 (industry standard)</td><td class="price">$100</td></tr>
+        <tr><td colspan="2">NLE &mdash; DaVinci Resolve Studio (one-time license)</td><td class="price">$295</td></tr>
+        <tr><td colspan="2">LUT pack &mdash; DJI official (free) + IWLTBAP creative pack</td><td class="price">$39</td></tr>
+        <tr class="total"><td colspan="2">Phase 0 total</td><td class="price">~$2,500</td></tr>
+      </tbody>
+    </table>
+
+    <div class="can-do"><strong>What we can do at Phase 0:</strong> Ingest Mavic 3 Pro 5.1K H.265, edit, color-grade in Resolve, deliver finished work to clients. No recurring subscriptions yet. Back up to a $40 external HDD until cash flow justifies more.</div>
+  </div>
+
+  <h2>Phase 1 &mdash; After First 2&ndash;3 Paid Gigs</h2>
+  <div class="phase">
+    <div class="phase-head">
+      <h3 class="phase-title"><span class="num">Phase 1.</span> Backup Discipline + Client Review</h3>
+      <span class="phase-cost">+ ~$700</span>
+    </div>
+    <p class="phase-tagline">The phase where &ldquo;lost footage&rdquo; becomes a fireable mistake.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Purpose</th><th class="price">Price</th></tr></thead>
+      <tbody>
+        <tr><td>Samsung T9 2TB (portable SSD)</td><td>On-set offload, client meetings</td><td class="price">$280</td></tr>
+        <tr><td>WD Easystore 16TB HDD</td><td>Cold backup, rotate one off-site</td><td class="price">$230</td></tr>
+        <tr><td>Frame.io Pro (annual)</td><td>Client review links, no more email back-and-forth</td><td class="price">$180/yr</td></tr>
+        <tr><td>Backblaze Personal (annual)</td><td>Workstation backup, unlimited per machine</td><td class="price">$99/yr</td></tr>
+        <tr><td>Artlist Music Pro (annual)</td><td>Licensed music, channel-safe</td><td class="price">$199/yr</td></tr>
+        <tr class="total"><td colspan="2">Phase 1 add</td><td class="price">~$700 yr 1<br>~$500/yr recurring</td></tr>
+      </tbody>
+    </table>
+    <div class="can-do"><strong>What we add:</strong> 3-2-1 backup compliance, professional client review workflow, licensed music for every deliverable.</div>
+  </div>
+
+  <h2>Phase 2 &mdash; Grading Bay</h2>
+  <div class="phase">
+    <div class="phase-head">
+      <h3 class="phase-title"><span class="num">Phase 2.</span> Color &amp; Audio Upgrade</h3>
+      <span class="phase-cost">+ ~$1,000&ndash;1,500</span>
+    </div>
+    <p class="phase-tagline">When color is a deliverable, not an afterthought.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Purpose</th><th class="price">Price</th></tr></thead>
+      <tbody>
+        <tr><td>Dell U2723QE (or 2nd ProArt) &mdash; secondary monitor</td><td>Timeline + viewer on separate screens</td><td class="price">$450&ndash;650</td></tr>
+        <tr><td>DaVinci Speed Editor</td><td>Hardware edit-page control. Cheapest workflow upgrade.</td><td class="price">$395*</td></tr>
+        <tr><td>Focusrite Scarlett 2i2 (4th Gen)</td><td>Audio interface, VO + monitoring</td><td class="price">$200</td></tr>
+        <tr><td>Kali Audio LP-6 V2 (pair)</td><td>Reference monitor speakers</td><td class="price">$200</td></tr>
+        <tr><td><em>Optional:</em> BenQ PhotoVue SW272U (reference grading)</td><td>Push ProArt to secondary. Skip for lean.</td><td class="price">$1,300</td></tr>
+        <tr class="total"><td colspan="2">Phase 2 add (lean / full)</td><td class="price">~$1,000 / ~$2,300</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px; color: var(--ink-faint); margin-top:8px;">*Often bundled free with Resolve Studio promos &mdash; check at time of purchase.</p>
+    <div class="can-do"><strong>What we add:</strong> Two-monitor grading bay, hardware control on the edit page, proper audio mixing for music + VO.</div>
+  </div>
+
+  <h2>Phase 3 &mdash; Centralized Storage</h2>
+  <div class="phase">
+    <div class="phase-head">
+      <h3 class="phase-title"><span class="num">Phase 3.</span> NAS + Cloud Mirror</h3>
+      <span class="phase-cost">+ ~$1,400</span>
+    </div>
+    <p class="phase-tagline">When 5+ active projects are choking external HDDs.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Spec</th><th class="price">Price</th></tr></thead>
+      <tbody>
+        <tr><td>Synology DS923+</td><td>4-bay NAS, diskless, 2.5GbE stock</td><td class="price">$600</td></tr>
+        <tr><td>Seagate IronWolf 8TB &times; 4</td><td>~24TB usable in SHR-1</td><td class="price">$720</td></tr>
+        <tr><td>Backblaze B2</td><td>~$15/mo, pay-as-you-grow</td><td class="price">~$180/yr</td></tr>
+        <tr class="total"><td colspan="2">Phase 3 add</td><td class="price">~$1,400</td></tr>
+      </tbody>
+    </table>
+    <div class="can-do"><strong>What we add:</strong> Single source of truth for all project files. Automated nightly Hyper Backup &rarr; Backblaze B2. Retire the rotating-HDD ritual.</div>
+  </div>
+
+  <h2>Phase 4 &mdash; Color Panel + 10GbE</h2>
+  <div class="phase">
+    <div class="phase-head">
+      <h3 class="phase-title"><span class="num">Phase 4.</span> Pro Color Control + Fast Network</h3>
+      <span class="phase-cost">+ ~$1,200</span>
+    </div>
+    <p class="phase-tagline">After we&rsquo;re charging line items for color grading on commercial work.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Purpose</th><th class="price">Price</th></tr></thead>
+      <tbody>
+        <tr><td>DaVinci Resolve Micro Panel</td><td>3 trackballs, hardware lift/gamma/gain. Pays for itself in 2 graded projects.</td><td class="price">$895</td></tr>
+        <tr><td>Synology 10GbE NIC (E10G22-T1-Mini)</td><td>NAS upgrade</td><td class="price">$130</td></tr>
+        <tr><td>Asus XG-C100C 10GbE NIC</td><td>PC upgrade</td><td class="price">$90</td></tr>
+        <tr><td>MikroTik CRS305 + SFP+ modules <em>(or skip with direct PC&harr;NAS cable)</em></td><td>10GbE switch</td><td class="price">$230 (or $0)</td></tr>
+        <tr class="total"><td colspan="2">Phase 4 add</td><td class="price">~$985&ndash;1,200</td></tr>
+      </tbody>
+    </table>
+    <div class="can-do"><strong>What we add:</strong> Edit directly off the NAS at near-local speeds. Hardware color panel for professional grading workflow.</div>
+  </div>
+
+  <h2>Phase 5 &mdash; Optional Ceilings</h2>
+  <div class="phase ceilings">
+    <p class="phase-tagline">Buy only when a specific gig demands it. None of these are required to ship pro work.</p>
+    <ul>
+      <li><strong>Topaz Video AI Personal</strong> &mdash; $299/yr. Saves low-light shots and upscales older footage. First save pays for the year.</li>
+      <li><strong>Runway Standard</strong> &mdash; $15/mo. Object removal, sky replacement when Resolve Magic Mask can&rsquo;t.</li>
+      <li><strong>GPU upgrade to RTX 5070 Ti or 5080</strong> &mdash; $799 / $1,150. Only if Resolve renders become the bottleneck (unlikely until 8K work shows up).</li>
+      <li><strong>RAM upgrade to 64GB</strong> &mdash; ~$90. Drop another kit in the two empty motherboard slots.</li>
+      <li><strong>Yamaha HS5 speakers</strong> &mdash; $420. Step up from Kali LP-6 when audio mixes start mattering more.</li>
+      <li><strong>CyberPower CP1500 UPS</strong> &mdash; $200. Add before first storm season.</li>
+      <li><strong>BenQ SW272U reference monitor</strong> &mdash; $1,300. The ceiling for our market segment. Skip until a client&rsquo;s color requirements demand it.</li>
+    </ul>
+  </div>
+
+  <h2>Cumulative Investment</h2>
+  <table class="cumulative">
+    <thead><tr><th>Phase</th><th class="price">Cumulative</th><th>Capability</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 0</td><td class="price">~$2,500</td><td>Edit and deliver paid drone work</td></tr>
+      <tr><td>+ Phase 1</td><td class="price">~$3,200</td><td>Bulletproof backups + client review</td></tr>
+      <tr><td>+ Phase 2 (lean)</td><td class="price">~$4,200</td><td>Two-monitor grading bay, audio mix</td></tr>
+      <tr><td>+ Phase 3</td><td class="price">~$5,600</td><td>Centralized NAS, off-site cloud mirror</td></tr>
+      <tr><td>+ Phase 4</td><td class="price">~$6,800</td><td>Hardware color panel, 10GbE NAS edit</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Hard &ldquo;Don&rsquo;t Buys&rdquo;</h2>
+  <div class="dont-buy">
+    <h3>Avoid These Even If The Price Looks Right</h3>
+    <ul>
+      <li><strong>SanDisk Pro-G40 SSDs</strong> &mdash; well-documented disconnect issues on multiple platforms.</li>
+      <li><strong>Intel Core Ultra 285K CPU</strong> &mdash; AMD Ryzen wins content creation in 2026 by a clear margin (Tom&rsquo;s Hardware).</li>
+      <li><strong>AMD Radeon GPUs for editing</strong> &mdash; Resolve runs, but Topaz / Resolve AI / Runway need NVIDIA CUDA.</li>
+      <li><strong>QNAP NAS</strong> &mdash; $100 cheaper than Synology, but rougher software and weaker security track record.</li>
+      <li><strong>CapCut Pro as primary NLE</strong> &mdash; commercial-use terms have shifted multiple times. Fine for vertical/social cutdowns only.</li>
+      <li><strong>Apple Studio Display</strong> &mdash; no HDR, no hardware calibration port. Moot here, but noted.</li>
+    </ul>
+  </div>
+
+  <h2>Recommendation</h2>
+  <p>Approve <strong>Phase 0 at $2,500 now</strong>. This is the minimum to start delivering paid client work professionally. Each subsequent phase gets re-evaluated based on actual workload &mdash; nothing in Phase 1&ndash;5 is needed until the work justifies it, and nothing in Phase 0 becomes obsolete when we add later phases.</p>
+  <p>The full Phase 4 setup at $6,800 puts us at the same capability level as the &ldquo;Lean Professional&rdquo; Mac Studio reference build from the underlying research &mdash; for $1,400 less, with the ability to upgrade the GPU and RAM individually as needs evolve.</p>
+
+  <footer>
+    <strong>Notes.</strong> All prices in USD as of May 2026 retail snapshot. DDR5 and SSD pricing has been volatile throughout 2026 due to ongoing DRAM/NAND shortages &mdash; verify at time of purchase. Mac Studio comparison is to the Apple M4 Max baseline configuration. NVENC/NVDEC = NVIDIA&rsquo;s hardware H.265 decoder, critical for smooth playback of DJI Mavic 3 Pro 5.1K HEVC footage. SHR-1 = Synology Hybrid RAID, single-disk redundancy. All product pricing and component recommendations sourced from research compiled May 11, 2026, drawing on PugetSystems, Tom&rsquo;s Hardware, B&amp;H Photo, MavicPilots forums, r/editors, and vendor official pricing.
+  </footer>
+
+</div>
+</body>
+</html>
